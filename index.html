@@ -1,124 +1,562 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es-CL">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
 <title>Menú de los casinos UDP</title>
 <style>
-:root{--bg:#edf1f0;--surface:#fff;--ink:#16252b;--muted:#566870;--line:#d5dede;--accent:#0b5c5c;--on-accent:#fff;--soft:#dcebea;--warn-bg:#fff1cf;--warn:#7a4b00;color-scheme:light dark}
-@media(prefers-color-scheme:dark){:root{--bg:#0f1719;--surface:#172226;--ink:#e8f0ef;--muted:#9bb0b3;--line:#2a3a3f;--accent:#6cc4bd;--on-accent:#06201f;--soft:#1f3438;--warn-bg:#3a2d0f;--warn:#f0c46a}}
+:root{--bg:#f3f6f9;--bar:#fff;--card:#fff;--text:#14202b;--muted:#4a5a69;--line:#ccd6df;--accent:#0b5cad;--ink:#fff;--soft:#e6f0fa;--warn:#fff4d6;--warnink:#5c4300}
+@media(prefers-color-scheme:dark){:root{--bg:#0e141a;--bar:#151d25;--card:#1a232d;--text:#e9eff4;--muted:#a9b8c5;--line:#2c3945;--accent:#6db3f2;--ink:#06223d;--soft:#1f3345;--warn:#3a2f0b;--warnink:#ffe7a3}}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:env(safe-area-inset-bottom)}
-button{font:inherit;color:inherit;cursor:pointer}
-:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:calc(.75rem + env(safe-area-inset-top)) 1rem .75rem}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.bar{position:sticky;top:0;z-index:10;background:var(--bar);border-bottom:1px solid var(--line);padding:8px 12px 10px}
 .wrap{max-width:1100px;margin:0 auto}
-h1{font-size:1.2rem;line-height:1.2;margin:0}
-.week{margin:.1rem 0 .75rem;color:var(--muted);font-size:.9rem}
-.days{display:grid;grid-template-columns:repeat(5,1fr);gap:.4rem}
-.day{display:flex;flex-direction:column;align-items:center;min-height:3.4rem;padding:.35rem .2rem;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
-.day b{font-size:1.15rem;line-height:1.2}.day span{font-size:.78rem;color:var(--muted)}
-.day[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
-.day[aria-pressed=true] span{color:inherit}
-.day.today b::after{content:"";display:inline-block;width:.4rem;height:.4rem;margin-left:.3rem;border-radius:50%;background:currentColor;vertical-align:middle}
-.chips{display:flex;gap:.4rem;margin-top:.6rem;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
-.chips::-webkit-scrollbar{display:none}
-.chip{flex:none;min-height:2.5rem;padding:0 .9rem;border:1px solid var(--line);border-radius:999px;background:var(--surface);font-size:.9rem}
-.chip[aria-pressed=true]{background:var(--soft);border-color:var(--accent);font-weight:650}
-main{padding:1rem}
-h2{font-size:1.25rem;margin:0 0 .9rem}
-h2 small{font-weight:500;color:var(--accent);font-size:.85rem;margin-left:.4rem}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:1rem}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:1rem 1.1rem}
-.head{display:flex;align-items:center;gap:.7rem;margin-bottom:.8rem}
-.badge{flex:none;min-width:3.2rem;padding:.3rem .45rem;border-radius:8px;background:var(--accent);color:var(--on-accent);font-weight:700;font-size:.8rem;text-align:center}
-.head h3{margin:0;font-size:1rem;line-height:1.25}
-.fondos{list-style:none;margin:0 0 .8rem;padding:0}
-.fondos li{padding:.45rem 0;border-top:1px solid var(--line);font-size:1.05rem;font-weight:600}
-.fondos li:first-child{border-top:0;padding-top:0}
-.row{margin:.35rem 0 0;font-size:.95rem}.row dt{display:inline;color:var(--muted)}.row dd{display:inline;margin:0}
-.incluye{margin:.7rem 0 0;padding-top:.6rem;border-top:1px dashed var(--line);color:var(--muted);font-size:.9rem}
-.msg{padding:1rem 1.1rem;border-radius:14px;background:var(--surface);border:1px dashed var(--line);color:var(--muted)}
-.msg.holiday{background:var(--warn-bg);color:var(--warn);border:0;font-weight:600;font-size:1.05rem}
-@media(min-width:700px){.bar{padding-left:2rem;padding-right:2rem}main{padding:1.5rem 2rem}h1{font-size:1.5rem}.days{max-width:560px}.day{min-height:3.8rem}}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+h1{font-size:1.1rem;margin:0;line-height:1.2}
+.range{margin:2px 0 0;font-size:.85rem;color:var(--muted)}
+.xmas{display:flex;gap:6px;flex:none}
+.xmas svg{width:28px;height:28px;display:block}
+.tabs{display:flex;gap:6px}
+.tab,.chip{font:inherit;color:var(--text);background:transparent;border:1px solid var(--line);cursor:pointer}
+.tab{flex:1;min-width:44px;min-height:48px;border-radius:10px;padding:4px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15;position:relative}
+.tab .wd{font-size:.78rem;color:var(--muted)}
+.tab .n{font-weight:700;font-size:1.05rem}
+.tab[aria-selected=true],.chip[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--ink)}
+.tab[aria-selected=true] .wd{color:inherit}
+.tab.today::after{content:"";position:absolute;top:5px;right:6px;width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.75}
+.chips{display:flex;gap:6px;overflow-x:auto;margin-top:8px;padding-bottom:2px}
+.chip{flex:none;min-height:44px;min-width:44px;padding:0 14px;border-radius:22px;white-space:nowrap}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+main{max-width:1100px;margin:0 auto;padding:4px 12px 32px}
+.day-title{font-size:1.25rem;margin:16px 0 12px}
+.badge{margin-left:8px;font-size:.8rem;font-weight:600;padding:2px 8px;border-radius:10px;background:var(--soft);color:var(--text);vertical-align:middle}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.card h3{font-size:1rem;margin:0 0 10px;color:var(--muted);font-weight:600}
+.k{font-size:.82rem;color:var(--muted);margin:0 0 4px}
+.fondos{list-style:none;margin:0 0 12px;padding:0}
+.fondos li{font-size:1.15rem;font-weight:700;padding:6px 10px;border-left:4px solid var(--accent);margin-bottom:6px;background:var(--soft);border-radius:0 8px 8px 0}
+.line{font-size:.93rem;margin:4px 0;color:var(--muted)}
+.line b{color:var(--text);font-weight:600}
+.na{margin:0;color:var(--muted);font-style:italic}
+.notice{background:var(--warn);color:var(--warnink);border-radius:12px;padding:18px;font-weight:600;border:1px solid var(--line)}
 </style>
 </head>
 <body>
 <header class="bar"><div class="wrap">
-<h1>Menú de los casinos UDP</h1>
-<p class="week" id="week"></p>
-<div class="days" id="days" role="group" aria-label="Día de la semana"></div>
-<div class="chips" id="chips" role="group" aria-label="Casino"></div>
+ <div class="top">
+  <div><h1>Menú de los casinos UDP</h1><p class="range" id="range"></p></div>
+  <div class="xmas" aria-hidden="true">
+   <svg viewBox="0 0 32 32"><rect x="14" y="26" width="4" height="5" fill="#7a4a21"/><path d="M16 14L29 27H3Z" fill="#1f8a4c"/><path d="M16 9L26 20H6Z" fill="#2aa05c"/><path d="M16 4.5L23 13H9Z" fill="#1f8a4c"/><circle cx="16" cy="4" r="2.2" fill="#f5c518"/><circle cx="12" cy="23" r="1.5" fill="#d62839"/><circle cx="20" cy="22" r="1.5" fill="#f5c518"/><circle cx="16" cy="17" r="1.5" fill="#d62839"/><circle cx="16" cy="11" r="1.2" fill="#f5c518"/></svg>
+   <svg viewBox="0 0 32 32"><path d="M6 23C7 12 14 6 22 7c2 .5 3.5 1 4 2-4 3-4 9 1 14Z" fill="#d62839"/><rect x="3" y="22" width="26" height="6" rx="3" fill="#fff" stroke="#c4ccd4"/><circle cx="25.5" cy="8.5" r="3.4" fill="#fff" stroke="#c4ccd4"/></svg>
+   <svg viewBox="0 0 32 32"><g fill="#b5651d"><circle cx="16" cy="7" r="5.5"/><rect x="10" y="12" width="12" height="12" rx="3"/><rect x="3" y="12.5" width="26" height="5.5" rx="2.75"/><rect x="9.5" y="20" width="6" height="10" rx="3"/><rect x="16.5" y="20" width="6" height="10" rx="3"/></g><g fill="#fff"><circle cx="14" cy="6.5" r="1"/><circle cx="18" cy="6.5" r="1"/><circle cx="5.5" cy="15.2" r="1"/><circle cx="26.5" cy="15.2" r="1"/></g><path d="M13.5 9Q16 11.5 18.5 9" stroke="#fff" fill="none" stroke-width="1" stroke-linecap="round"/><circle cx="16" cy="16" r="1.2" fill="#d62839"/><circle cx="16" cy="20" r="1.2" fill="#d62839"/></svg>
+  </div>
+ </div>
+ <div class="tabs" role="tablist" aria-label="Día de la semana" id="tabs"></div>
+ <div class="chips" role="group" aria-label="Filtrar por casino" id="chips"></div>
 </div></header>
-<main class="wrap"><h2 id="title" aria-live="polite"></h2><div class="grid" id="menu"></div></main>
+<main id="panel" role="tabpanel" tabindex="-1"></main>
 <script>
-/* DATOS: se reemplazan cada semana (menuData y holidays). Las fechas y casinos de la interfaz se generan solos. */
-const menuData = {"2026-12-07": {"Facultad de Salud y Odontología (FacSyO)": {"fondos": ["Estofado de pollo", "Croqueta de pescado", "Tortilla de verduras"], "acompanamientos": ["Puré", "Arroz"], "postres": ["Postres del día"], "ensaladas": ["Ensaladas del día"], "sopas": ["Sopa del día"]}, "Facultad de Ingeniería y Ciencias (FIC)": {"fondos": ["Pollo arvejado", "Lasaña vacuno"], "acompanamientos": ["Arroz"], "postres": ["Postres del día"], "ensaladas": ["Ensaladas del día"], "sopas": ["Sopa del día"]}, "Biblioteca Nicanor Parra (BNP)": {"fondos": ["Arroz Primavera vegetariano", "Asado Aleman con salsa española", "Lasaña", "Consomé"], "acompanamientos": ["Puré", "Arroz", "Ensaladas Variadas"], "postres": ["Fruta Natural", "Postre Leche", "Pastelería", "Jalea"], "ensaladas": [], "sopas": []}, "Facultad de Comunicación y Letras (FCyL)": {"fondos": ["Pulpa al horno", "Tortilla de verduras", "Carne mongoliana"], "acompanamientos": ["Arroz", "Papas fritas"], "postres": ["Postres del día"], "ensaladas": ["Ensaladas del día"], "sopas": ["Sopa del día"]}, "Facultad de Educación (FED)": {"fondos": ["Pollo a la plancha", "Salsa boloñesa", "Salsa boloñesa de soya"], "acompanamientos": ["Pastas", "Arroz"], "postres": ["Postres del día"], "ensaladas": ["Ensaladas del día"], "sopas": ["Sopa del día"]}}, "2026-12-08": {"Facultad de Salud y Odontología (FacSyO)": {"fondos": [], "acompanamientos": [], "postres": [], "ensaladas": [], "sopas": []}, "Facultad de Ingeniería y Ciencias (FIC)": {"fondos": [], "acompanamientos": [], "postres": [], "ensaladas": [], "sopas": []}, "Biblioteca Nicanor Parra (BNP)": {"fondos": [], "acompanamientos": [], "postres": [], "ensaladas": [], "sopas": []}, "Facultad de Comunicación y Letras (FCyL)": {"fondos": [], "acompanamientos": [], "postres": [], "ensaladas": [], "sopas": []}, "Facultad de Educación (FED)": {"fondos": [], "acompanamientos": [], "postres": [], "ensaladas": [], "sopas": []}}, "2026-12-09": {"Facultad de Salud y Odontología (FacSyO)": {"fondos": ["Pastel de papas", "Salsa alfredo", "Salsa de champiñones"], "acompanamientos": ["Pastas", "Arroz"], "postres": ["Postres del día"], "ensaladas": ["Ensaladas del día"], "sopas": ["Sopa del día"]}, "Facultad de Ingeniería y Ciencias (FIC)": {"fondos": ["Chuletas", "Carne a la cacerola"], "acompanamientos": ["Pastas al perejil", "Pastelera de choclo"], "postres": ["Postres del día"], "ensaladas": ["Ensaladas del día"], "sopas": ["Sopa del día"]}, "Biblioteca Nicanor Parra (BNP)": {"fondos": ["Porotos con longanizas", "Charquican con huevo", "Chapsui de Pollo", "Consomé"], "acompanamientos": ["Papas Salteadas", "Arroz", "Ensaladas Variadas"], "postres": ["Fruta Natural", "Postre Leche", "Pastelería", "Jalea"], "ensaladas": [], "sopas": []}, "Facultad de Comunicación y Letras (FCyL)": {"fondos": ["Boloñesa vacuno", "Boloñesa soya", "Pollo a la naranja"], "acompanamientos": ["Tallarines", "Verduras al horno"], "postres": ["Postres del día"], "ensaladas": ["Ensaladas del día"], "sopas": ["Sopa del día"]}, "Facultad de Educación (FED)": {"fondos": ["Cerdo a la mostaza", "Chapsui de carne", "Guiso de acelga"], "acompanamientos": ["Papas rústicas", "Arroz"], "postres": ["Postres del día"], "ensaladas": ["Ensaladas del día"], "sopas": ["Sopa del día"]}}, "2026-12-10": {"Facultad de Salud y Odontología (FacSyO)": {"fondos": ["Chuletas a la primavera", "Lentejas con chorizo", "Lentejas con huevo"], "acompanamientos": ["Arroz"], "postres": ["Postres del día"], "ensaladas": ["Ensaladas del día"], "sopas": ["Sopa del día"]}, "Facultad de Ingeniería y Ciencias (FIC)": {"fondos": ["Pollo mongoliano", "Hamburguesa a lo pobre"], "acompanamientos": ["Arroz chaufa", "Papas fritas"], "postres": ["Postres del día"], "ensaladas": ["Ensaladas del día"], "sopas": ["Sopa del día"]}, "Biblioteca Nicanor Parra (BNP)": {"fondos": ["Tortilla de verduras", "Hamburguesa vacuno a la italiana", "Pulpa al horno a la Leonesa", "Consomé"], "acompanamientos": ["Pastas", "Arroz", "Ensaladas Variadas"], "postres": ["Fruta Natural", "Postre Leche", "Pastelería", "Jalea"], "ensaladas": [], "sopas": []}, "Facultad de Comunicación y Letras (FCyL)": {"fondos": ["Pollo a la mostaza", "Hamburguesa legumbres", "Carne a la cacerola"], "acompanamientos": ["Puré ciboulette", "Frito de coliflor"], "postres": ["Postres del día"], "ensaladas": ["Ensaladas del día"], "sopas": ["Sopa del día"]}, "Facultad de Educación (FED)": {"fondos": ["Pescado", "Lentejas con chorizo", "Lentejas con huevo"], "acompanamientos": ["Puré"], "postres": ["Postres del día"], "ensaladas": ["Ensaladas del día"], "sopas": ["Sopa del día"]}}, "2026-12-11": {"Facultad de Salud y Odontología (FacSyO)": {"fondos": ["Pollo asado", "Hamburguesa napolitana", "Hamburguesa vegetariana"], "acompanamientos": ["Papas fritas", "Arroz"], "postres": ["Postres del día"], "ensaladas": ["Ensaladas del día"], "sopas": ["Sopa del día"]}, "Facultad de Ingeniería y Ciencias (FIC)": {"fondos": ["Suprema de pollo", "Biffe de vacuno"], "acompanamientos": ["Arroz curcuma", "Verduras asadas"], "postres": ["Postres del día"], "ensaladas": ["Ensaladas del día"], "sopas": ["Sopa del día"]}, "Biblioteca Nicanor Parra (BNP)": {"fondos": ["Fritos de verduras", "Salsa Boloñesa", "Suprema de Pollo", "Consomé"], "acompanamientos": ["Pastas", "Arroz", "Ensaladas Variadas"], "postres": ["Fruta Natural", "Postre Leche", "Pastelería", "Jalea"], "ensaladas": [], "sopas": []}, "Facultad de Comunicación y Letras (FCyL)": {"fondos": ["Goulash de cerdo", "Pollo napolitano"], "acompanamientos": ["Arroz árabe", "Gratin de papas"], "postres": ["Postres del día"], "ensaladas": ["Ensaladas del día"], "sopas": ["Sopa del día"]}, "Facultad de Educación (FED)": {"fondos": ["Pollo asado", "Albóndigas con puré", "Hamburguesa vegetariana"], "acompanamientos": ["Papas fritas", "Arroz"], "postres": ["Postres del día"], "ensaladas": ["Ensaladas del día"], "sopas": ["Sopa del día"]}}};
-const holidays = {"2026-12-08": "Feriado: Inmaculada Concepción"};
+const menuData = {
+ "2026-12-14": {
+  "Facultad de Salud y Odontología (FacSyO)": {
+   "fondos": [
+    "Strogonoff de pollo",
+    "Boloñesa de carne",
+    "Boloñesa de soya"
+   ],
+   "acompanamientos": [
+    "Pastas",
+    "Arroz"
+   ],
+   "sopas": [
+    "Sopa del día"
+   ],
+   "ensaladas": [
+    "Ensaladas del día"
+   ],
+   "postres": [
+    "Postres del día"
+   ]
+  },
+  "Facultad de Ingeniería y Ciencias (FIC)": {
+   "fondos": [
+    "Boloñesa de vacuno",
+    "Pastel de choclo"
+   ],
+   "acompanamientos": [
+    "Tallarines"
+   ],
+   "sopas": [
+    "Sopa del día"
+   ],
+   "ensaladas": [
+    "Ensaladas del día"
+   ],
+   "postres": [
+    "Postres del día"
+   ]
+  },
+  "Biblioteca Nicanor Parra (BNP)": {
+   "fondos": [
+    "Hamburguesa vegana",
+    "Salsa boloñesa",
+    "Filetito de pollo al jugo"
+   ],
+   "acompanamientos": [
+    "Arroz",
+    "Pastas",
+    "Ensaladas variadas",
+    "Hipocalórico"
+   ],
+   "sopas": [
+    "Consomé"
+   ],
+   "ensaladas": [],
+   "postres": [
+    "Fruta natural",
+    "Postre de leche",
+    "Pastelería",
+    "Jalea"
+   ]
+  },
+  "Facultad de Comunicación y Letras (FCyL)": null,
+  "Facultad de Educación (FED)": {
+   "fondos": [
+    "Estofado de cerdo",
+    "Salsa bontu",
+    "Salsa de champiñón"
+   ],
+   "acompanamientos": [
+    "Pastas",
+    "Arroz"
+   ],
+   "sopas": [
+    "Sopa del día"
+   ],
+   "ensaladas": [
+    "Ensaladas del día"
+   ],
+   "postres": [
+    "Postres del día"
+   ]
+  }
+ },
+ "2026-12-15": {
+  "Facultad de Salud y Odontología (FacSyO)": {
+   "fondos": [
+    "Lasaña",
+    "Porotos con chorizo",
+    "Porotos con verduras"
+   ],
+   "acompanamientos": [],
+   "sopas": [
+    "Sopa del día"
+   ],
+   "ensaladas": [
+    "Ensaladas del día"
+   ],
+   "postres": [
+    "Postres del día"
+   ]
+  },
+  "Facultad de Ingeniería y Ciencias (FIC)": {
+   "fondos": [
+    "Chuleta vetada",
+    "Pollo a la plancha"
+   ],
+   "acompanamientos": [
+    "Arroz",
+    "Guiso de acelga"
+   ],
+   "sopas": [
+    "Sopa del día"
+   ],
+   "ensaladas": [
+    "Ensaladas del día"
+   ],
+   "postres": [
+    "Postres del día"
+   ]
+  },
+  "Biblioteca Nicanor Parra (BNP)": {
+   "fondos": [
+    "Lentejas con longanizas",
+    "Hamburguesa de vacuno a la italiana",
+    "Carne al jugo"
+   ],
+   "acompanamientos": [
+    "Puré",
+    "Arroz",
+    "Ensaladas variadas",
+    "Hipocalórico"
+   ],
+   "sopas": [
+    "Consomé"
+   ],
+   "ensaladas": [],
+   "postres": [
+    "Fruta natural",
+    "Postre de leche",
+    "Pastelería",
+    "Jalea"
+   ]
+  },
+  "Facultad de Comunicación y Letras (FCyL)": null,
+  "Facultad de Educación (FED)": {
+   "fondos": [
+    "Pollo asado",
+    "Porotos con chorizo",
+    "Porotos con riendas"
+   ],
+   "acompanamientos": [
+    "Arroz"
+   ],
+   "sopas": [
+    "Sopa del día"
+   ],
+   "ensaladas": [
+    "Ensaladas del día"
+   ],
+   "postres": [
+    "Postres del día"
+   ]
+  }
+ },
+ "2026-12-16": {
+  "Facultad de Salud y Odontología (FacSyO)": {
+   "fondos": [
+    "Pollo a la mostaza",
+    "Chapsui de carne",
+    "Chapsui de verduras"
+   ],
+   "acompanamientos": [
+    "Puré",
+    "Arroz"
+   ],
+   "sopas": [
+    "Sopa del día"
+   ],
+   "ensaladas": [
+    "Ensaladas del día"
+   ],
+   "postres": [
+    "Postres del día"
+   ]
+  },
+  "Facultad de Ingeniería y Ciencias (FIC)": {
+   "fondos": [
+    "Escalopa kayser",
+    "Carne asada"
+   ],
+   "acompanamientos": [
+    "Arroz primavera",
+    "Papas provenzal"
+   ],
+   "sopas": [
+    "Sopa del día"
+   ],
+   "ensaladas": [
+    "Ensaladas del día"
+   ],
+   "postres": [
+    "Postres del día"
+   ]
+  },
+  "Biblioteca Nicanor Parra (BNP)": {
+   "fondos": [
+    "Canelones a la florentina vegetarianos",
+    "Croqueta de pollo",
+    "Goulash con verduras"
+   ],
+   "acompanamientos": [
+    "Arroz",
+    "Papas rústicas",
+    "Ensaladas variadas",
+    "Hipocalórico"
+   ],
+   "sopas": [
+    "Consomé"
+   ],
+   "ensaladas": [],
+   "postres": [
+    "Fruta natural",
+    "Postre de leche",
+    "Pastelería",
+    "Jalea"
+   ]
+  },
+  "Facultad de Comunicación y Letras (FCyL)": null,
+  "Facultad de Educación (FED)": {
+   "fondos": [
+    "Pechuga a la plancha",
+    "Croquetas de pescado",
+    "Fritos de brócoli"
+   ],
+   "acompanamientos": [
+    "Risotto de mote",
+    "Puré"
+   ],
+   "sopas": [
+    "Sopa del día"
+   ],
+   "ensaladas": [
+    "Ensaladas del día"
+   ],
+   "postres": [
+    "Postres del día"
+   ]
+  }
+ },
+ "2026-12-17": {
+  "Facultad de Salud y Odontología (FacSyO)": {
+   "fondos": [
+    "Mongoliano de cerdo",
+    "Chaufa",
+    "Tortilla de verduras"
+   ],
+   "acompanamientos": [
+    "Papas rústicas",
+    "Arroz"
+   ],
+   "sopas": [
+    "Sopa del día"
+   ],
+   "ensaladas": [
+    "Ensaladas del día"
+   ],
+   "postres": [
+    "Postres del día"
+   ]
+  },
+  "Facultad de Ingeniería y Ciencias (FIC)": {
+   "fondos": [
+    "Carne mongoliana",
+    "Pollo asado"
+   ],
+   "acompanamientos": [
+    "Arroz chaufa",
+    "Papas fritas"
+   ],
+   "sopas": [
+    "Sopa del día"
+   ],
+   "ensaladas": [
+    "Ensaladas del día"
+   ],
+   "postres": [
+    "Postres del día"
+   ]
+  },
+  "Biblioteca Nicanor Parra (BNP)": {
+   "fondos": [
+    "Porotos con longanizas",
+    "Salsa alfredo",
+    "Pollo a la mostaza"
+   ],
+   "acompanamientos": [
+    "Pastas pesto",
+    "Papas salteadas",
+    "Ensaladas variadas",
+    "Hipocalórico"
+   ],
+   "sopas": [
+    "Consomé"
+   ],
+   "ensaladas": [],
+   "postres": [
+    "Fruta natural",
+    "Postre de leche",
+    "Pastelería",
+    "Jalea"
+   ]
+  },
+  "Facultad de Comunicación y Letras (FCyL)": null,
+  "Facultad de Educación (FED)": {
+   "fondos": [
+    "Lasaña boloñesa",
+    "Charquicán de pollo",
+    "Charquicán vegetariano"
+   ],
+   "acompanamientos": [],
+   "sopas": [
+    "Sopa del día"
+   ],
+   "ensaladas": [
+    "Ensaladas del día"
+   ],
+   "postres": [
+    "Postres del día"
+   ]
+  }
+ },
+ "2026-12-18": {
+  "Facultad de Salud y Odontología (FacSyO)": {
+   "fondos": [
+    "Pescado",
+    "Guiso de acelga con carne",
+    "Guiso de acelga con soya"
+   ],
+   "acompanamientos": [
+    "Papas fritas",
+    "Arroz"
+   ],
+   "sopas": [
+    "Sopa del día"
+   ],
+   "ensaladas": [
+    "Ensaladas del día"
+   ],
+   "postres": [
+    "Postres del día"
+   ]
+  },
+  "Facultad de Ingeniería y Ciencias (FIC)": {
+   "fondos": [
+    "Albóndigas de vacuno",
+    "Pechuga de pollo a la cacerola"
+   ],
+   "acompanamientos": [
+    "Fideos pesto",
+    "Verduras asadas"
+   ],
+   "sopas": [
+    "Sopa del día"
+   ],
+   "ensaladas": [
+    "Ensaladas del día"
+   ],
+   "postres": [
+    "Postres del día"
+   ]
+  },
+  "Biblioteca Nicanor Parra (BNP)": {
+   "fondos": [
+    "Fritos de verduras",
+    "Salsa boloñesa",
+    "Suprema de pollo italiana"
+   ],
+   "acompanamientos": [
+    "Pastas",
+    "Arroz",
+    "Ensaladas variadas",
+    "Hipocalórico"
+   ],
+   "sopas": [
+    "Consomé"
+   ],
+   "ensaladas": [],
+   "postres": [
+    "Fruta natural",
+    "Postre de leche",
+    "Pastelería",
+    "Jalea"
+   ]
+  },
+  "Facultad de Comunicación y Letras (FCyL)": null,
+  "Facultad de Educación (FED)": {
+   "fondos": [
+    "Pescado",
+    "Chaufa mixto",
+    "Chapsui de verduras"
+   ],
+   "acompanamientos": [
+    "Papas fritas",
+    "Arroz"
+   ],
+   "sopas": [
+    "Sopa del día"
+   ],
+   "ensaladas": [
+    "Ensaladas del día"
+   ],
+   "postres": [
+    "Postres del día"
+   ]
+  }
+ }
+};
+const holidays = {};
+</script>
+<script>
+(function(){
+'use strict';
+const NA='Información no disponible',KEY='udp-casino',TZ='America/Santiago';
+const days=Object.keys(menuData).sort();
+const casinos=[...new Set(days.flatMap(d=>Object.keys(menuData[d])))];
+const $=id=>document.getElementById(id);
+const el=(t,c,x)=>{const n=document.createElement(t);if(c)n.className=c;if(x!==undefined)n.textContent=x;return n};
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const fmt=(iso,o)=>new Intl.DateTimeFormat('es-CL',Object.assign({timeZone:'UTC'},o)).format(new Date(iso+'T12:00:00Z'));
+const wd=(iso,w)=>cap(fmt(iso,{weekday:w}).replace('.',''));
+const dm=iso=>(+iso.slice(8))+' de '+fmt(iso,{month:'long'});
+const sigla=n=>(n.match(/\(([^)]+)\)/)||[0,n])[1];
+const join=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' y '+a[a.length-1];
+const todayISO=new Intl.DateTimeFormat('en-CA',{timeZone:TZ,year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+let day=days.includes(todayISO)?todayISO:(days.find(d=>d>todayISO)||days[days.length-1]);
+let casino='all';
+try{const s=localStorage.getItem(KEY);if(s==='all'||casinos.includes(s))casino=s}catch(e){}
+const a=days[0],b=days[days.length-1];
+$('range').textContent='Semana del '+(a.slice(5,7)===b.slice(5,7)?(+a.slice(8)):dm(a))+' al '+dm(b)+' de '+a.slice(0,4);
 
-const days = Object.keys(menuData);
-const casinos = Object.keys(menuData[days[0]]);
-const sigla = n => (n.match(/\(([^)]+)\)$/) || [, n])[1];
-const nombre = n => n.replace(/\s*\([^)]*\)$/, '');
-const fmt = (k, o) => new Date(k + 'T12:00:00').toLocaleDateString('es-CL', o);
-const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
-const hoy = new Date().toLocaleDateString('sv-SE', {timeZone: 'America/Santiago'});
-let day = days.includes(hoy) ? hoy : days[0];
-let casino = 'all';
-try { const s = localStorage.getItem('casinoUDP'); if (s === 'all' || casinos.includes(s)) casino = s; } catch (e) {}
-
-function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }
-function toggle(btn, cls, on) { btn.className = cls; btn.setAttribute('aria-pressed', on); }
-
-function header() {
-  const a = days[0], b = days[days.length - 1];
-  const sameMonth = fmt(a, {month: 'long'}) === fmt(b, {month: 'long'});
-  document.getElementById('week').textContent = 'Semana del ' + fmt(a, {day: 'numeric'}) + (sameMonth ? '' : ' de ' + fmt(a, {month: 'long'})) + ' al ' + fmt(b, {day: 'numeric', month: 'long'});
+function line(p,label,text){if(!text)return;const d=el('div','line');d.appendChild(el('b',null,label+': '));d.appendChild(document.createTextNode(text));p.appendChild(d)}
+function card(c,d){
+ const r=el('article','card');r.appendChild(el('h3',null,c));
+ const has=d&&((d.fondos&&d.fondos.length)||(d.acompanamientos&&d.acompanamientos.length));
+ if(!has){r.appendChild(el('p','na',NA));return r}
+ if(d.fondos&&d.fondos.length){r.appendChild(el('p','k','Platos de fondo'));const u=el('ul','fondos');d.fondos.forEach(x=>u.appendChild(el('li',null,x)));r.appendChild(u)}
+ line(r,'Acompañamientos',(d.acompanamientos||[]).join(' · '));
+ const gen=[],real=[];
+ [['Sopa',d.sopas],['Ensaladas',d.ensaladas],['Postres',d.postres]].forEach(([l,x])=>{
+  if(!x||!x.length)return;
+  if(x.every(i=>/ del día$/i.test(i)))gen.push(l.toLowerCase());else real.push([l,x]);
+ });
+ if(gen.length)line(r,'Del día',join(gen));
+ real.forEach(([l,x])=>line(r,l,x.join(' · ')));
+ return r;
 }
-function controls() {
-  const d = document.getElementById('days'); d.textContent = '';
-  days.forEach(k => {
-    const b = el('button'); b.type = 'button';
-    b.append(el('span', '', cap(fmt(k, {weekday: 'short'}).replace('.', ''))), el('b', '', fmt(k, {day: 'numeric'})));
-    if (holidays[k]) b.append(el('span', '', 'feriado'));
-    b.className = 'day' + (k === hoy ? ' today' : ''); b.setAttribute('aria-pressed', k === day);
-    b.setAttribute('aria-label', cap(fmt(k, {weekday: 'long', day: 'numeric', month: 'long'})) + (k === hoy ? ', hoy' : ''));
-    b.onclick = () => { day = k; render(); };
-    d.append(b);
-  });
-  const c = document.getElementById('chips'); c.textContent = '';
-  [['all', 'Todos'], ...casinos.map(n => [n, sigla(n)])].forEach(([k, t]) => {
-    const b = el('button', 'chip', t); b.type = 'button'; b.setAttribute('aria-pressed', k === casino);
-    if (k !== 'all') b.title = nombre(k);
-    b.onclick = () => { casino = k; try { localStorage.setItem('casinoUDP', k); } catch (e) {} render(); };
-    c.append(b);
-  });
+function render(){
+ const p=$('panel');p.replaceChildren();p.setAttribute('aria-labelledby','tab-'+day);
+ const h=el('h2','day-title',wd(day,'long')+' '+dm(day));
+ if(day===todayISO)h.appendChild(el('span','badge','hoy'));
+ p.appendChild(h);
+ if(holidays[day]){
+  const n=typeof holidays[day]==='string'?' ('+holidays[day]+')':'';
+  p.appendChild(el('div','notice','Feriado'+n+'. Los casinos no entregan minuta este día.'));return;
+ }
+ const g=el('div','grid');
+ (casino==='all'?casinos:[casino]).forEach(c=>g.appendChild(card(c,(menuData[day]||{})[c])));
+ p.appendChild(g);
 }
-function row(label, items) { const r = el('dl', 'row'); r.append(el('dt', '', label + ': '), el('dd', '', items.join(', '))); return r; }
-function card(n) {
-  const d = menuData[day][n], c = el('article', 'card');
-  const h = el('div', 'head'); h.append(el('span', 'badge', sigla(n)), el('h3', '', nombre(n))); c.append(h);
-  if (!d.fondos.length && !d.acompanamientos.length) { c.append(el('p', 'msg', 'Información no disponible')); return c; }
-  const ul = el('ul', 'fondos'); d.fondos.forEach(f => ul.append(el('li', '', f))); c.append(ul);
-  if (d.acompanamientos.length) c.append(row('Acompañan', d.acompanamientos));
-  const extra = [['Sopa', d.sopas], ['Ensalada', d.ensaladas], ['Postre', d.postres]], incl = [];
-  extra.forEach(([l, arr]) => {
-    const dia = arr.filter(x => /del d[ií]a/i.test(x)), otros = arr.filter(x => !/del d[ií]a/i.test(x));
-    if (dia.length) incl.push(l.toLowerCase());
-    if (otros.length) c.append(row(l === 'Postre' ? 'Postres' : l === 'Ensalada' ? 'Ensaladas' : l, otros));
-  });
-  if (incl.length) c.append(el('p', 'incluye', 'Incluye ' + incl.join(', ').replace(/, ([^,]*)$/, ' y $1') + ' del día'));
-  return c;
+const tabs=$('tabs');
+days.forEach(d=>{
+ const t=el('button','tab'+(d===todayISO?' today':''));
+ t.type='button';t.id='tab-'+d;t.setAttribute('role','tab');
+ t.setAttribute('aria-label',wd(d,'long')+' '+dm(d)+(d===todayISO?', hoy':''));
+ t.appendChild(el('span','wd',wd(d,'short')));t.appendChild(el('span','n',String(+d.slice(8))));
+ t.addEventListener('click',()=>pick(d));tabs.appendChild(t);
+});
+function pick(d,focus){
+ day=d;
+ tabs.querySelectorAll('.tab').forEach(t=>{const on=t.id==='tab-'+d;t.setAttribute('aria-selected',on);t.tabIndex=on?0:-1;if(on&&focus)t.focus()});
+ render();
 }
-function render() {
-  controls();
-  const t = document.getElementById('title'), m = document.getElementById('menu'); m.textContent = '';
-  t.textContent = cap(fmt(day, {weekday: 'long', day: 'numeric', month: 'long'}));
-  if (day === hoy) t.append(el('small', '', 'Hoy'));
-  if (holidays[day]) { m.append(el('p', 'msg holiday', holidays[day] + '. Los casinos no atienden.')); return; }
-  (casino === 'all' ? casinos : [casino]).forEach(n => m.append(card(n)));
-}
-header(); render();
+tabs.addEventListener('keydown',e=>{
+ const i=days.indexOf(day);let j=i;
+ if(e.key==='ArrowRight')j=(i+1)%days.length;else if(e.key==='ArrowLeft')j=(i+days.length-1)%days.length;
+ else if(e.key==='Home')j=0;else if(e.key==='End')j=days.length-1;else return;
+ e.preventDefault();pick(days[j],true);
+});
+const chips=$('chips');
+[['all','Todos']].concat(casinos.map(c=>[c,sigla(c)])).forEach(([v,l])=>{
+ const c=el('button','chip',l);c.type='button';c.dataset.v=v;
+ c.addEventListener('click',()=>{casino=v;try{localStorage.setItem(KEY,v)}catch(e){}paint();render()});
+ chips.appendChild(c);
+});
+function paint(){chips.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c.dataset.v===casino))}
+paint();pick(day);
+})();
 </script>
 </body>
 </html>
